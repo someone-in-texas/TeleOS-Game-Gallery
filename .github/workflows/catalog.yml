@@ -1,0 +1,51 @@
+name: Gallery catalog
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '24 9 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    name: Offline structure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Read the submitted catalog and theme
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: gallery
+          persist-credentials: false
+      # Pull requests supply data only. Run the checks from the target branch.
+      - name: Read the trusted checker
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+          sparse-checkout: tools
+      - name: Test the checker and validate the catalog
+        working-directory: gallery
+        env:
+          TOOLS: ${{ github.event_name == 'pull_request' && '../trusted/tools' || 'tools' }}
+        run: |
+          python3 -I -B "$TOOLS/test_check.py"
+          python3 -I -B "$TOOLS/check.py"
+
+  availability:
+    name: Public sources at reviewed commits
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: structure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: python3 -I -B tools/check.py --upstream
