@@ -143,6 +143,40 @@ def brush(rng, long):
     return (smooth(rise) - smooth(fall)) * attack(t, 0.024) * attack(t[::-1], 0.06) * np.exp(-3.9 * t / t[-1])
 
 
+def light_percussion(mix):
+    """A felted wooden tap behind the brushes, with occasional shaker pickups."""
+    # Keep this timing independent of the keys, bass, brushes and room.
+    rng = np.random.default_rng(9216)
+    t = clock(0.14)
+    touch = attack(t, 0.0025) * attack(t[::-1], 0.036)
+    for bar, (_, phrase) in enumerate(SCORE):
+        if 16 <= bar < 20:
+            continue
+        start = bar * 4 * BEAT
+        lift = 8 <= bar < 16 or 24 <= bar < 32
+        for tick in (4, 12):
+            if bar == 35 and tick == 12:
+                continue
+            # Short inharmonic resonances vary slightly with each strike.
+            phase = TAU * t * rng.uniform(0.96, 1.04)
+            tap = np.sin(475 * phase) * np.exp(-52 * t)
+            tap += 0.83 * np.sin(1020 * phase) * np.exp(-78 * t)
+            tap += 0.75 * np.sin(1580 * phase) * np.exp(-110 * t)
+            tap += 0.48 * np.sin(2425 * phase) * np.exp(-148 * t)
+            level = (0.029 if tick == 12 else 0.023) * rng.uniform(0.9, 1.05)
+            stamp = start + BEAT * tick / 4 + rng.uniform(0.009, 0.019)
+            place(mix, tap * touch * level * (1.1 if lift else 1), stamp, -0.23)
+
+        # Leave phrase endings and the space around each chime clear.
+        if bar % 4 == 3:
+            continue
+        for tick in ((3, 15) if lift else (15,)):
+            if any(abs(tick - onset) <= 1 for onset, _, _ in phrase):
+                continue
+            stamp = start + BEAT * (tick / 4 + 0.019) + rng.uniform(-0.006, 0.006)
+            place(mix, brush(rng, False) * rng.uniform(0.051, 0.068), stamp, 0.32)
+
+
 def room(bus, rng):
     # Circular stereo convolution joins the tail of the room to its own opening.
     t = clock(2.8)
@@ -281,6 +315,8 @@ def compose():
     mix *= 10 ** (gain[:, None] / 20)
     mix -= mix.mean(axis=0, dtype=np.float64)
     mix = 0.704 * np.tanh(0.1535 * mix / np.sqrt(np.mean(mix ** 2)))
+    # Add these quiet, dry strokes after leveling to preserve the piano mix.
+    light_percussion(mix)
     # Start just before the downbeat where both channels are close to zero.
     before = mix[-8000:-2000]
     power = np.mean(before ** 2, axis=1)

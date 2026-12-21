@@ -7,16 +7,17 @@ and gameplay. TeleOS performs the full media and package validation.
 """
 
 import argparse
+import binascii
 import hashlib
 import http.client
 import json
+import os
 import re
 import stat
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 
@@ -27,7 +28,7 @@ MINIMUM = "minimumTeleOSVersion"
 POLICIES = (None, "commit", "release", "version")
 GALLERY = {"id": "org.teleos.game-gallery", "name": "TeleOS Game Gallery",
            "publisher": "TeleOS", "updatePolicy": "version"}
-THEME = {"background": "assets/station.webp", "logo": "assets/teleos.png",
+THEME = {"background": "assets/rings.webp", "logo": "assets/teleos.png",
          "music": "assets/starlane.mp3"}
 COLORS = {"accentColor", "textColor"}
 PIN = re.compile(r"[a-f0-9]{40}")
@@ -172,14 +173,26 @@ def relative(path, image=False):
     return path
 
 
-def previews(node, tag):
+def screenshots(node):
     images = []
-    for pic in node.findall(tag):
+    for pic in node.findall("screenshot"):
         structure(pic, ("src", "caption"))
         images.append((relative(pic.get("src"), image=True), plain(pic.get("caption"), 160, "caption")))
-    require(len({path.lower() for path, _ in images}) == len(images) <= 8,
-            f"Use at most eight distinct <{tag}> paths")
+    keys = {unicodedata.normalize("NFC", path).lower() for path, _ in images}
+    require(len(keys) == len(images) <= 8, "Use at most eight distinct screenshot paths")
     return images
+
+
+def gallery_image(path):
+    relative(path, image=True)
+    require(path.startswith("assets/"), "Keep local Gallery artwork inside assets/")
+    return path
+
+
+@dataclass(frozen=True)
+class Cover:
+    src: str
+    mode: str
 
 
 @dataclass
@@ -191,13 +204,16 @@ class Listing:
     folder: str
     identity: tuple
     label: Optional[str]
-    note: Optional[str]
+    genre: Optional[str]
+    description: Optional[str]
+    cover: Optional[Cover]
+    picture_source: Optional[str]
     pictures: list
 
     def merge(self, other):
         require(self.kind == other.kind and self.package_id == other.package_id and self.commit == other.commit,
                 f"Conflicting kind, ID or commit for {self.repo}")
-        for name in ("identity", "label", "note", "pictures"):
+        for name in ("identity", "label", "genre", "description", "cover", "picture_source", "pictures"):
             old, new = getattr(self, name), getattr(other, name)
             require(not old or not new or old == new, f"Conflicting {name} for {self.package_id}")
             setattr(self, name, old or new)
@@ -209,7 +225,8 @@ def controller_id(value):
 
 
 def listing(node):
-    structure(node, ("id",), {"repository", "commit", "identity", "subdirectory", "label", "note", "preview"})
+    structure(node, ("id",), {"repository", "commit", "identity", "subdirectory",
+                              "label", "genre", "description", "cover", "screenshots"})
     package_id = node.get("id")
     if node.tag == "controller":
         controller_id(package_id)
@@ -228,11 +245,30 @@ def listing(node):
         require(all(re.fullmatch(r"[1-9][0-9]{0,18}", n) and int(n) < 2**63 for n in raw),
                 f"Invalid numeric GitHub identity for {package_id}")
         ids = tuple(map(int, raw))
+    cover = None
+    image = one(node, "cover")
+    if image is not None:
+        structure(image, ("src", "mode"))
+        require(image.get("mode") in ("fallback", "override"), "Choose fallback or override for the cover")
+        cover = Cover(gallery_image(image.get("src")), image.get("mode"))
+    source, pictures = None, []
+    group = one(node, "screenshots")
+    if group is not None:
+        structure(group, children=("screenshot",), optional=("source",))
+        source = group.get("source", "shop")
+        require(source in ("shop", "repository"), "Choose shop or repository for the screenshots")
+        pictures = screenshots(group)
+        require(pictures, "Supply one to eight captioned screenshots")
+        if source == "shop":
+            for path, _ in pictures:
+                gallery_image(path)
     return Listing(node.tag, package_id, repo, pin, relative(folder) if folder else "", ids,
-                   field(node, "label", 80, False), field(node, "note", 240, False), previews(node, "preview"))
+                   field(node, "label", 80, False), field(node, "genre", 40, False),
+                   field(node, "description", 480, False), cover, source, pictures)
 
 
 def catalog(data):
+    require(0 < len(data) <= 256 * 1024, "Expected TeleOS-Shop.xml up to 256 KiB")
     shop = xml(data)
     require(shop.tag == "shop" and shop.get("format") == "1", "Expected shop format 1")
     structure(shop, ("format",), {*GALLERY, "version", "description", "theme", "collection"})
@@ -270,6 +306,9 @@ def catalog(data):
         require(item.package_id not in ids, f"Different sources claim {item.package_id}")
         ids.add(item.package_id)
         require(item.identity, f"Missing GitHub identity for {item.package_id}")
+        require(item.label and item.description and item.cover and item.pictures,
+                f"Supply a label, description, cover and screenshots for {item.package_id}")
+        require(item.kind == "controller" or item.genre, f"Supply a genre for {item.package_id}")
         owner, number = item.identity
         repo = item.repo.lower()
         require(repositories.setdefault(repo, item.identity) == item.identity
@@ -280,54 +319,157 @@ def catalog(data):
 
 
 def local(name, limit):
-    # Only the fixed manifest and theme names above are opened. Check each
-    # spelling even on case-insensitive filesystems, before following any path.
-    path = Path(".")
-    for part in name.split("/"):
-        require(part in {p.name for p in path.iterdir()}, f"Missing {name} or wrong case")
-        path = path / part
-        require(not path.is_symlink(), f"Refusing a link in {name}")
-    info = path.stat()
-    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and 0 < info.st_size <= limit,
-            f"Expected a nonempty regular file up to {limit} bytes for {name}")
-    with path.open("rb") as stream:
-        result = stream.read(limit + 1)
-    require(len(result) == info.st_size, f"{name} changed during validation")
-    return result
+    # Catalog artwork is contributor-supplied. Open every component relative
+    # to its checked directory, never following a link or waiting on a FIFO.
+    parts = relative(name).split("/")
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    fd = os.open(".", flags | os.O_DIRECTORY)
+    try:
+        for i, part in enumerate(parts):
+            with os.scandir(fd) as files:
+                require(any(entry.name == part for entry in files), f"Missing {name} or wrong case")
+            child = os.open(part, flags | (os.O_DIRECTORY if i + 1 < len(parts) else 0), dir_fd=fd)
+            os.close(fd)
+            fd = child
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and 0 < info.st_size <= limit,
+                f"Expected a nonempty regular file up to {limit} bytes for {name}")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            data = stream.read(info.st_size + 1)
+        require(len(data) == info.st_size and os.fstat(fd).st_ctime_ns == info.st_ctime_ns,
+                f"{name} changed during validation")
+        return data
+    except OSError as exc:
+        raise Invalid(f"Cannot open a regular file without links at {name}") from exc
+    finally:
+        os.close(fd)
 
 
-def check_theme():
+def png_size(data):
+    require(data.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"), "Expected a PNG header")
+    pos, pixels = 8, False
+    while pos + 12 <= len(data):
+        length = int.from_bytes(data[pos:pos + 4], "big")
+        kind = data[pos + 4:pos + 8]
+        end = pos + 8 + length
+        require(end + 4 <= len(data) and
+                binascii.crc32(data[pos + 4:end]) == int.from_bytes(data[end:end + 4], "big"),
+                "Incomplete or damaged PNG chunk")
+        require(kind not in (b"acTL", b"fcTL", b"fdAT") and (kind != b"IHDR" or pos == 8),
+                "Expected a still PNG")
+        if kind == b"IEND":
+            require(pixels and not length and end + 4 == len(data), "Invalid PNG ending")
+            return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        pixels |= kind == b"IDAT" and length > 0
+        pos = end + 4
+    raise Invalid("Missing PNG ending")
+
+
+def webp_size(data):
+    require(data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+            and int.from_bytes(data[4:8], "little") == len(data) - 8, "Incomplete WebP")
+    pos, canvas, frame = 12, None, None
+    while pos + 8 <= len(data):
+        kind = data[pos:pos + 4]
+        size = int.from_bytes(data[pos + 4:pos + 8], "little")
+        header = data[pos + 8:pos + 18]
+        require(pos + 8 + size <= len(data) and kind not in (b"ANIM", b"ANMF"), "Expected a still WebP")
+        if kind == b"VP8X":
+            require(pos == 12 and size == 10 and not header[0] & 2, "Invalid or animated WebP canvas")
+            canvas = tuple(1 + int.from_bytes(header[i:i + 3], "little") for i in (4, 7))
+        elif kind == b"VP8L":
+            require(not frame and size > 5 and header[0] == 47 and header[4] < 32, "Invalid lossless WebP")
+            bits = int.from_bytes(header[1:5], "little")
+            frame = (bits & 16383) + 1, ((bits >> 14) & 16383) + 1
+        elif kind == b"VP8 ":
+            require(not frame and size > 10 and not header[0] & 1 and header[3:6] == b"\x9d\x01\x2a",
+                    "Invalid WebP keyframe")
+            frame = tuple(int.from_bytes(header[i:i + 2], "little") & 16383 for i in (6, 8))
+        pos += 8 + size + (size & 1)
+    require(pos == len(data) and frame and (not canvas or frame == canvas), "Invalid WebP frame or size")
+    return frame
+
+
+def jpeg_size(data):
+    require(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), "Incomplete JPEG")
+    pos, frame = 2, None
+    while pos + 4 <= len(data):
+        require(data[pos] == 255, "Invalid JPEG marker")
+        if data[pos + 1] == 255:
+            pos += 1
+            continue
+        marker = data[pos + 1]
+        size = int.from_bytes(data[pos + 2:pos + 4], "big")
+        end = pos + 2 + size
+        require(size >= 2 and end <= len(data) - 2, "Incomplete JPEG segment")
+        if marker in (0xc0, 0xc1, 0xc2):
+            require(not frame and size >= 11 and size == 8 + 3 * data[pos + 9], "Invalid JPEG frame")
+            frame = tuple(int.from_bytes(data[pos + i:pos + i + 2], "big") for i in (7, 5))
+        elif marker == 0xda:
+            require(frame and size >= 8 and size == 6 + 2 * data[pos + 4] and end < len(data) - 2
+                    and data.find(b"\xff\xd9", end) == len(data) - 2, "Invalid JPEG scan")
+            return frame
+        pos = end
+    raise Invalid("Missing JPEG scan")
+
+
+def image_pixels(path, data):
     # Structural checks only. TeleOS decodes the actual image and audio packets.
-    png = local(THEME["logo"], 4 * MIB)
-    require(png.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR") and b"acTL" not in png
-            and png.endswith(b"\0\0\0\0IEND\xaeB\x60\x82"), "Expected a complete still PNG logo")
-    width = int.from_bytes(png[16:20], "big")
-    height = int.from_bytes(png[20:24], "big")
-    require(0 < width <= 4096 and 0 < height <= 4096 and width * height <= 8294400, "Invalid logo size")
+    suffix = gallery_image(path).rsplit(".", 1)[1].lower()
+    read_size = {"png": png_size, "webp": webp_size, "jpg": jpeg_size, "jpeg": jpeg_size}
+    try:
+        width, height = read_size[suffix](data)
+        require(0 < width <= 4096 and 0 < height <= 4096 and width * height <= 8294400,
+                "Invalid image dimensions")
+    except Invalid as exc:
+        raise Invalid(f"{path} — {exc}") from exc
+    return width * height
 
-    webp = local(THEME["background"], 4 * MIB)
-    require(len(webp) >= 30 and webp[:4] == b"RIFF" and webp[8:12] == b"WEBP"
-            and int.from_bytes(webp[4:8], "little") == len(webp) - 8, "Incomplete WebP background")
-    kind = webp[12:16]
-    if kind == b"VP8L" and webp[20] == 47:
-        bits = int.from_bytes(webp[21:25], "little")
-        width, height = (bits & 16383) + 1, ((bits >> 14) & 16383) + 1
-    elif kind == b"VP8 " and webp[23:26] == b"\x9d\x01\x2a":
-        width, height = (int.from_bytes(webp[i:i + 2], "little") & 16383 for i in (26, 28))
-    elif kind == b"VP8X" and not webp[20] & 2:
-        width, height = (1 + int.from_bytes(webp[i:i + 3], "little") for i in (24, 27))
-    else:
-        raise Invalid("Expected a still WebP background")
-    require(0 < width <= 4096 and 0 < height <= 4096 and width * height <= 8294400, "Invalid background size")
 
+def check_music(data):
+    # Walk MPEG Layer III packet lengths without decoding samples. Account for
+    # variable bit rates so that a small file cannot exceed the duration limit.
+    pos, end = 0, len(data)
+    if data.startswith(b"ID3"):
+        require(end >= 10 and max(data[6:10]) < 128, "Invalid MP3 ID3 header")
+        pos = 10 + sum(v << shift for v, shift in zip(data[6:10], (21, 14, 7, 0)))
+        if data[3] == 4 and data[5] & 16:
+            pos += 10  # ID3v2.4 footer
+    if data[-128:-125] == b"TAG":
+        end -= 128
+    rates = (44100, 48000, 32000)
+    mpeg1 = (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
+    mpeg2 = (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)
+    samples, rate = 0, None
+    while pos + 4 <= end:
+        sync, flags, encoding = data[pos:pos + 3]
+        version = (flags >> 3) & 3
+        bitrate, frequency = encoding >> 4, (encoding >> 2) & 3
+        require(sync == 255 and flags & 0xe6 == 0xe2 and version != 1 and
+                0 < bitrate < 15 and frequency < 3, "Invalid MP3 packet")
+        current = rates[frequency] // {3: 1, 2: 2, 0: 4}[version]
+        require(rate is None or rate == current, "Inconsistent MP3 sample rate")
+        rate = current
+        count, kbps = (1152, mpeg1[bitrate]) if version == 3 else (576, mpeg2[bitrate])
+        samples += count
+        pos += count * 125 * kbps // rate + ((encoding >> 1) & 1)
+    require(pos == end and samples and samples <= 180 * rate, "Expected complete MP3 audio up to 180 seconds")
+
+
+def check_media(entries):
     music = local(THEME["music"], 12 * MIB)
-    start = 0
-    if music.startswith(b"ID3"):
-        require(len(music) >= 10 and max(music[6:10]) < 128, "Invalid ID3 header")
-        start = 10 + sum(v << shift for v, shift in zip(music[6:10], (21, 14, 7, 0)))
-    require(len(music) >= start + 4 and music[start] == 255 and music[start + 1] & 0xe6 == 0xe2
-            and music[start + 1] & 0x18 != 0x08,
-            "Expected MP3 audio after any ID3 tag")
+    check_music(music)
+    paths = [THEME["logo"], THEME["background"]]
+    for item in entries:
+        paths.append(item.cover.src)
+        if item.picture_source == "shop":
+            paths.extend(path for path, _ in item.pictures)
+    remaining, pixels = 32 * MIB - len(music), 0
+    for path in dict.fromkeys(paths):
+        data = local(path, min(4 * MIB, remaining))
+        remaining -= len(data)
+        pixels += image_pixels(path, data)
+        require(pixels <= 80_000_000, "Gallery images exceed 80 million pixels")
 
 
 def request(path, limit, raw=False):
@@ -424,11 +566,13 @@ def check_package(data, item, tree, prefix):
         if icon is not None:
             structure(icon, ("src",))
             blob(tree, prefix + relative(icon.get("src"), image=True), 4 * MIB)
-        for path, _ in previews(details, "screenshot"):
+        for path, _ in screenshots(details):
             blob(tree, prefix + path, 4 * MIB)
-    # Gallery previews use the repository root, even for nested packages.
-    for path, _ in item.pictures:
-        blob(tree, path, 4 * MIB)
+    # Curated repository paths start at the pinned repository root, even
+    # for a nested game. Gallery assets are checked offline in check_media.
+    if item.picture_source == "repository":
+        for path, _ in item.pictures:
+            blob(tree, path, 4 * MIB)
     return root, minimum
 
 
@@ -627,7 +771,7 @@ def main():
     args = parser.parse_args()
     try:
         entries = catalog(local(MANIFEST, 256 * 1024))
-        check_theme()
+        check_media(entries)
         print(f"Structure passed for {len(entries)} distinct packages", flush=True)
         if args.upstream:
             upstream(entries)

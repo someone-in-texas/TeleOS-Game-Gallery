@@ -1,8 +1,11 @@
-"""In-memory fixtures only. Run with python3 -I -B tools/test_check.py."""
+"""Offline fixtures only. Run with python3 -I -B tools/test_check.py."""
 
+import base64
 import hashlib
 import importlib.util
 import io
+import os
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -19,22 +22,26 @@ TREE = "a" * 40
 SOURCE = f"""<repository>https://github.com/{REPO}</repository>
   <commit>{PIN}</commit><subdirectory>Games/Space Run</subdirectory>"""
 IDENTITY = '<identity owner="100" repository="200"/>'
-PREVIEW = '<preview src="art/stars.png" caption="Flying between two stars."/>'
+FRAME = '<screenshot src="art/stars.png" caption="Flying between two stars."/>'
+SCREENS = f'<screenshots source="repository">{FRAME}</screenshots>'
+COVER = '<cover src="assets/flight.webp" mode="fallback"/>'
+GENRE = '<genre>Arcade</genre>'
+CURATION = f'<label>Stars</label>{GENRE}<description>Look up.</description>{COVER}{SCREENS}'
 SHOP = f"""<?xml version="1.0" encoding="UTF-8"?>
 <shop format="1">
   <id>org.teleos.game-gallery</id><name>TeleOS Game Gallery</name><publisher>TeleOS</publisher>
-  <version>1.0.0</version><description>Free games</description><updatePolicy>version</updatePolicy>
-  <theme><background>assets/station.webp</background><logo>assets/teleos.png</logo>
+  <version>1.1.0</version><description>Free games</description><updatePolicy>version</updatePolicy>
+  <theme><background>assets/rings.webp</background><logo>assets/teleos.png</logo>
     <music>assets/starlane.mp3</music><accentColor>#80AFFF</accentColor></theme>
   <collection name="Arcade"><cartridge id="test.stars">{SOURCE}</cartridge></collection>
   <collection name="Featured"><cartridge id="test.stars">{SOURCE}{IDENTITY}
-    <label>Stars</label><note>Look up.</note>{PREVIEW}</cartridge></collection>
+    {CURATION}</cartridge></collection>
 </shop>"""
 GAME = b"""<cartridge schema="1" id="test.stars">
   <title>Stars</title><version>1.4.0</version><runtime type="web" root="site" network="https"/>
   <icon src="cover.webp"/><developerLog src="log.html"/>
 </cartridge>"""
-PAD_SHOP = SHOP.replace("cartridge", "controller").replace("test.stars", "test.pad")
+PAD_SHOP = SHOP.replace(GENRE, "").replace("cartridge", "controller").replace("test.stars", "test.pad")
 PAD = b"""<controller schema="1" id="test.pad" name="Flight Pad" version="1.2" updatePolicy="commit"
                      driver="gamecontroller" layout="switch">
   <match vendor="Example Pad"/>
@@ -56,7 +63,7 @@ HID = b"""<controller schema="1" id="test.pad" name="Test Pad" version="2.0.1" d
 
 class Structure(unittest.TestCase):
     def test_default_is_offline_and_upstream_exit_statuses_are_distinct(self):
-        with patch.object(check, "local", return_value=SHOP.encode()), patch.object(check, "check_theme"), \
+        with patch.object(check, "local", return_value=SHOP.encode()), patch.object(check, "check_media"), \
                 patch.object(check, "upstream") as upstream, redirect_stdout(io.StringIO()), \
                 redirect_stderr(io.StringIO()):
             with patch.object(check.sys, "argv", ["check.py"]):
@@ -77,13 +84,74 @@ class Structure(unittest.TestCase):
 
     def test_shared_game_and_future_versions(self):
         for version in ("1", "1.1", "2.0.0-rc.2+build.001", "10.12.32"):
-            items = check.catalog(SHOP.replace("1.0.0", version).encode())
+            items = check.catalog(SHOP.replace("1.1.0", version).encode())
             self.assertEqual(len(items), 1)
             self.assertEqual(items[0].identity, (100, 200))
             self.assertEqual(items[0].pictures[0][0], "art/stars.png")
 
+    def test_curated_game_and_repeated_collections(self):
+        item, = check.catalog(SHOP.replace(SOURCE, SOURCE + CURATION, 1).encode())
+        self.assertEqual((item.label, item.genre, item.description), ("Stars", "Arcade", "Look up."))
+        self.assertEqual(item.cover, check.Cover("assets/flight.webp", "fallback"))
+        self.assertEqual(item.picture_source, "repository")
+        self.assertEqual(item.pictures, [("art/stars.png", "Flying between two stars.")])
+        mapping, = check.catalog(PAD_SHOP.encode())
+        self.assertIsNone(mapping.genre)
+        frames = "".join(FRAME.replace("stars.png", f"frame{i}.png") for i in reversed(range(8)))
+        boundary = SHOP.replace(FRAME, frames).replace("Arcade</genre>", "G" * 40 + "</genre>")
+        boundary = boundary.replace("Look up.", "D" * 480).replace("fallback", "override")
+        item, = check.catalog(boundary.encode())
+        self.assertEqual(item.cover.mode, "override")
+        self.assertEqual([p for p, _ in item.pictures], [f"art/frame{i}.png" for i in reversed(range(8))])
+
+    def test_conflicting_curated_fields(self):
+        self.reject([(SOURCE, SOURCE + field) for field in (
+            "<label>Another</label>", "<genre>Puzzle</genre>", "<description>Look down.</description>",
+            COVER.replace("fallback", "override"), COVER.replace("flight", "another"),
+            SCREENS.replace("Flying", "Diving"), SCREENS.replace("stars", "planets"),
+        )])
+        ordered = SCREENS.replace(FRAME, FRAME + FRAME.replace("stars.png", "sky.png"))
+        reverse = SCREENS.replace(FRAME, FRAME.replace("stars.png", "sky.png") + FRAME)
+        with self.assertRaises(check.Invalid):
+            check.catalog(SHOP.replace(SCREENS, ordered).replace(SOURCE, SOURCE + reverse, 1).encode())
+        with self.assertRaises(check.Invalid):
+            check.catalog(SHOP.replace(SOURCE, SOURCE + SCREENS.replace("repository", "shop"), 1)
+                          .replace("art/", "assets/").encode())
+
+    def test_required_and_bounded_curated_fields(self):
+        fields = ["<label>Stars</label>", GENRE, "<description>Look up.</description>", COVER, SCREENS]
+        self.reject([(field, replacement) for field in fields for replacement in ("", field * 2)])
+        self.reject([
+            (GENRE, "<genre>" + "G" * 41 + "</genre>"), (GENRE, "<genre>  </genre>"),
+            ("Look up.", "D" * 481), ("Look up.", "Two&#10;lines"), ("Look up.", "<p>Hi</p>"),
+            (SCREENS, '<preview src="art/stars.png" caption="Legacy"/>'),
+            (SCREENS, SCREENS.replace("repository", "web")), (FRAME, ""),
+            (FRAME, FRAME.replace('caption="Flying between two stars."', "")),
+            (FRAME, FRAME.replace("Flying between two stars.", "A" * 161)),
+            (FRAME, FRAME.replace("Flying between two stars.", " ")),
+            (FRAME, FRAME + FRAME.replace("stars.png", "STARS.PNG")),
+            (FRAME, FRAME.replace("stars", "é") + FRAME.replace("stars", "e&#x301;")),
+            (FRAME, FRAME.replace("<screenshot", '<screenshot source="shop"')),
+            (COVER, COVER.replace(' mode="fallback"', "")), ("fallback", "replace"),
+            (COVER, COVER.replace("<cover", '<cover source="repository"')),
+            ("assets/rings.webp", "assets/station.webp"),
+        ])
+        with self.assertRaises(check.Invalid):
+            check.catalog(SHOP.encode().ljust(256 * 1024 + 1))
+
+    def test_shop_artwork_stays_under_assets(self):
+        for source in ("", ' source="shop"'):
+            local = SHOP.replace(' source="repository"', source).replace("art/stars.png", "assets/sky.jpg")
+            item, = check.catalog(local.encode())
+            self.assertEqual(item.picture_source, "shop")
+            for path in ("art/sky.jpg", "/assets/sky.jpg", "assets/../sky.jpg", "https://example.org/sky.jpg",
+                         "assets/.git/sky.jpg", "assets/sky.svg", "Assets/sky.jpg", "assets/sky%2F.png"):
+                for field in ("assets/flight.webp", "assets/sky.jpg"):
+                    with self.subTest(field=field, path=path), self.assertRaises(check.Invalid):
+                        check.catalog(local.replace(field, path).encode())
+
     def test_invalid_versions(self):
-        self.reject([("1.0.0", v) for v in
+        self.reject([("1.1.0", v) for v in
                      ("", "v1", "01", "1.02", "1.0.0.0", "1.0-01", "2+", "2-rc..3", "1" * 33)])
 
     def test_personal_controller_ids_and_conflicts(self):
@@ -104,8 +172,8 @@ class Structure(unittest.TestCase):
             (SOURCE, SOURCE + '<note>Another note</note>'),
             (SOURCE, SOURCE + '<access type="purchase" url="https://example.org"/>'),
             (SOURCE, SOURCE + "<folder>local</folder>"), ("Featured", "arcade"),
-            (PREVIEW, PREVIEW * 2), (PREVIEW, "".join(PREVIEW.replace("stars", str(i)) for i in range(9))),
-            ("#80AFFF", "red"), ("1.0.0", "1</version><version>2"),
+            (FRAME, FRAME * 2), (FRAME, "".join(FRAME.replace("stars", str(i)) for i in range(9))),
+            ("#80AFFF", "red"), ("1.1.0", "1</version><version>2"),
         ])
 
     def test_unsafe_paths_and_xml(self):
@@ -120,6 +188,110 @@ class Structure(unittest.TestCase):
             ("<shop ", '<?inspect?><shop '), ("<shop ", '<shop extra="yes" '),
             ("Look up.", "<b>" * 17 + "</b>" * 17), ("Look up.", "<!--x-->" * 4096),
         ])
+
+
+class GalleryMedia(unittest.TestCase):
+    PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==")
+    WEBP = base64.b64decode("UklGRhwAAABXRUJQVlA4TA8AAAAvAAAAAAfQ/4j+ByKi/wEA")
+    # A single-component header and scan. Pixel decoding belongs to TeleOS.
+    JPEG = bytes.fromhex("ffd8 ffc0 000b 08 0001 0002 01 01 11 00 ffda 0008 01 0100 003f00 0f ffd9")
+    AUDIO = b"\xff\xfb\x90\0" + bytes(413)
+
+    def test_still_headers_match_extensions_and_dimensions(self):
+        def pixels(suffix, data):
+            return check.image_pixels("assets/test." + suffix, data)
+
+        self.assertEqual(pixels("webp", self.WEBP), 1)
+        self.assertEqual(pixels("png", self.PNG), 1)
+        self.assertEqual(pixels("jpg", self.JPEG), 2)
+        self.assertEqual(pixels("jpeg", self.JPEG), 2)
+        for suffix, data in (("png", self.PNG), ("jpg", self.JPEG), ("webp", self.WEBP)):
+            for length in range(len(data)):
+                with self.subTest(suffix=suffix, length=length), self.assertRaises(check.Invalid):
+                    pixels(suffix, data[:length])
+        for suffix, data in (
+            ("png", self.WEBP), ("webp", self.JPEG), ("jpg", self.PNG),
+            ("png", self.PNG.replace(b"IDAT", b"acTL")),
+            ("webp", self.WEBP.replace(b"VP8L", b"ANIM")),
+            ("webp", self.WEBP[:21] + (4096).to_bytes(4, "little") + self.WEBP[25:]),
+            ("webp", self.WEBP[:21] + ((3000 << 14) + 3000).to_bytes(4, "little") + self.WEBP[25:]),
+            ("jpg", self.JPEG.replace(b"\x00\x02", b"\x00\x00")),
+        ):
+            with self.subTest(suffix=suffix, data=data), self.assertRaises(check.Invalid):
+                pixels(suffix, data)
+
+    def test_local_media_checked_once_no_repository_files(self):
+        files = {"assets/teleos.png": self.PNG, "assets/rings.webp": self.WEBP,
+                 "assets/starlane.mp3": self.AUDIO, "assets/flight.webp": self.WEBP,
+                 "assets/menu.jpg": self.JPEG}
+        frames = FRAME.replace("art/stars.png", "assets/flight.webp") + FRAME.replace("art/stars.png", "assets/menu.jpg")
+        local = SHOP.replace(' source="repository"', "").replace(FRAME, frames)
+        for shop in (SHOP, local):
+            with patch.object(check, "local", side_effect=lambda name, limit: files[name]) as read:
+                check.check_media(check.catalog(shop.encode()))
+            expected = set(files) if shop == local else set(files) - {"assets/menu.jpg"}
+            self.assertCountEqual([name for (name, _), _ in read.call_args_list], expected)
+            for (path, limit), _ in read.call_args_list:
+                self.assertEqual(limit, (12 if path.endswith(".mp3") else 4) * check.MIB)
+        for path in files:
+            with self.subTest(path=path), self.assertRaisesRegex(check.Invalid, "MP3|assets/"), \
+                    patch.object(check, "local", side_effect=lambda name, limit: b"bad" if name == path else files[name]):
+                check.check_media(check.catalog(local.encode()))
+
+    def test_mp3_packet_bounds_and_duration(self):
+        id3 = b"ID3\x04" + bytes(6)
+        check.check_music(id3 + self.AUDIO * 3)
+        maximum_frames = 180 * 44100 // 1152
+        check.check_music(self.AUDIO * maximum_frames)
+        for data in (self.AUDIO[:-1], self.AUDIO[:4], id3, b"ID3" + b"\xff" * 7,
+                     self.AUDIO * (maximum_frames + 1)):
+            with self.subTest(length=len(data)), self.assertRaises(check.Invalid):
+                check.check_music(data)
+
+    def test_total_bytes_and_pixels_include_theme_and_local_art(self):
+        frames = "".join(FRAME.replace("art/stars.png", f"assets/{i}.png") for i in range(8))
+        items = check.catalog(SHOP.replace(' source="repository"', "").replace(FRAME, frames).encode())
+        with patch.object(check, "local", return_value=self.AUDIO), \
+                patch.object(check, "image_pixels", return_value=8_294_400), \
+                self.assertRaisesRegex(check.Invalid, "80 million"):
+            check.check_media(items)
+
+        image = bytes(4 * check.MIB)
+
+        def read(path, limit):
+            if path.endswith(".mp3"):
+                return self.AUDIO
+            check.require(len(image) <= limit, "Gallery byte limit")
+            return image
+
+        with patch.object(check, "local", side_effect=read), patch.object(check, "image_pixels", return_value=1), \
+                self.assertRaisesRegex(check.Invalid, "byte limit"):
+            check.check_media(items)
+
+    def test_exact_regular_file_only(self):
+        original = Path.cwd()
+        with tempfile.TemporaryDirectory() as folder:
+            try:
+                os.chdir(folder)
+                Path("assets").mkdir()
+                image = Path("assets/file.png")
+                image.write_bytes(self.PNG)
+                self.assertEqual(check.local(str(image), len(self.PNG)), self.PNG)
+                Path("link").symlink_to("assets")
+                Path("assets/link.png").symlink_to("file.png")
+                Path("assets/empty.png").touch()
+                os.mkfifo("assets/pipe.png")
+                for path in ("../file.png", "assets/.hidden.png", "Assets/file.png", "assets/File.png",
+                             "assets", "link/file.png", "assets/link.png", "assets/empty.png", "assets/pipe.png"):
+                    with self.subTest(path=path), self.assertRaises(check.Invalid):
+                        check.local(path, 1024)
+                with self.assertRaises(check.Invalid):
+                    check.local(str(image), len(self.PNG) - 1)
+                os.link(image, "assets/second.png")
+                with self.assertRaises(check.Invalid):
+                    check.local(str(image), 1024)
+            finally:
+                os.chdir(original)
 
 
 class Packages(unittest.TestCase):
@@ -219,8 +391,21 @@ class PinnedSource(unittest.TestCase):
             check.upstream(self.items, get)
         self.assertFalse(self.calls)
 
-    def test_nested_game_with_repository_root_preview(self):
+    def test_nested_game_with_repository_root_screenshot(self):
         self.verify()
+
+    def test_shop_artwork_is_never_looked_up_in_the_game_repository(self):
+        self.items = check.catalog(SHOP.replace(' source="repository"', "")
+                                   .replace("art/stars.png", "assets/local.webp").encode())
+        self.files.pop(3)
+        self.verify()
+
+    def test_bad_repository_screenshot(self):
+        for change in ({"mode": "120000"}, {"size": 4 * check.MIB + 1}, {"size": 0}):
+            with self.subTest(change=change), self.assertRaises(check.Invalid):
+                self.setUp()
+                self.files[3].update(change)
+                self.verify()
 
     def test_pinned_controller_uses_case_sensitive_manifest_and_no_game_entry(self):
         self.items = check.catalog(PAD_SHOP.encode())
@@ -251,7 +436,7 @@ class PinnedSource(unittest.TestCase):
         with self.assertRaises(check.Invalid):
             self.verify()
 
-    def test_absent_preview(self):
+    def test_absent_repository_screenshot(self):
         self.files.pop(3)
         with self.assertRaises(check.Invalid):
             self.verify()

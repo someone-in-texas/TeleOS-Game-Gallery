@@ -2,9 +2,9 @@
 
 # TeleOS Game Gallery
 
-A small collection of free games for [TeleOS for Mac](https://github.com/someone-in-texas/TeleOS-for-Mac). Light a lantern, start a four-player race, explore a mountain with friends or sit down at a station piano.
+Free games made by the TeleOS development team for [TeleOS for Mac](https://github.com/someone-in-texas/TeleOS-for-Mac). Light a lantern, start a four-player race, explore a mountain with friends or sit down at a station piano.
 
-![The Game Gallery station above a glowing planet](assets/station.webp)
+![A ringed planet above a turquoise horizon](assets/rings.webp)
 
 ## Pick a game
 
@@ -21,7 +21,7 @@ All four games run offline after installation. No purchase, account, age check o
 
 Visit the [official TeleOS site](https://teleos.games/) for setup and controller guides.
 
-Use a TeleOS build with **Shops** on Home. Builds with the Gallery included can open it directly. If you removed it, use **Manage Shops → Add Shop** in a normal window and enter this repository address.
+Use TeleOS 2.0 or a review build with curated listing support. Choose **Discover** on Home. Look for the compass. Pressing **A** on **Add Game** with a controller also opens Discover. With a keyboard or mouse, choose **Add Game → Discover**. If you removed it, use **Manage Shops → Add Shop** in a normal window and enter this repository address.
 
 ```text
 https://github.com/someone-in-texas/TeleOS-Game-Gallery
@@ -29,14 +29,22 @@ https://github.com/someone-in-texas/TeleOS-Game-Gallery
 
 Choose **Featured**, **Couch multiplayer** or **Unwind**. Select a cover for the description, controls and previews. Already installed games stay on the shelf. Comet Run is the same cartridge that ships with TeleOS. You can play an existing copy or install the game folder separately if your build omits it.
 
-The [catalog](TeleOS-Shop.xml) points to reviewed revisions in each developer’s repository. A new commit alone never replaces a playable build. The cover can refresh from the same developer’s default branch. A cached preview lets you browse again offline. Installation needs a connection to verify the source.
+The [catalog](TeleOS-Shop.xml) points to reviewed revisions in each developer’s repository. A new commit alone never replaces a playable build. The Gallery supplies descriptions, genres, screenshot order and captions. The four small covers work offline from the first visit. Each uses `mode="fallback"` so a cover from the developer’s default branch takes priority when available. An update to that cover needs no Gallery release.
 
-## Share a game
+The first three games load screenshots from the reviewed game revisions on demand. Sustain includes four gameplay captures in the Gallery itself. TeleOS keeps previously viewed images available offline in its local cache. Installation needs a connection to verify the source.
 
-Read [how to submit a listing, update a release or report a problem](CONTRIBUTING.md). The Gallery is free-only. Curators review the software and its permissions separately from the automated catalog checks.
+## Share your own games
+
+The official Gallery currently features the TeleOS development team’s own games only. We aren’t accepting outside listings.
+
+You can start an independent shop with a single `TeleOS-Shop.xml` file. Point it at your game, publish it in a GitHub repository and share the repository address. Players add it in **Discover → Manage Shops → Add Shop**. You can also contact another shop that welcomes submissions.
+
+See [Create a shop](https://teleos.games/developers/shops/) for a walkthrough and the [shop specification](https://github.com/someone-in-texas/TeleOS-for-Mac/blob/main/SHOP-SPEC.md) for the format.
+
+To report a broken listing, [open an issue](https://github.com/someone-in-texas/TeleOS-Game-Gallery/issues/new) with the game, TeleOS version and steps to reproduce the problem. Leave out personal data. The TeleOS team uses these [maintenance checks](MAINTAINERS.md).
 
 ## About the theme
 
-The Gallery uses the TeleOS mark, a new station illustration and **Starlane**, an original 96-second instrumental loop. The [score](tools/score.py) synthesizes its electric piano, chimes, bass and brushes. See [media credits and rights](NOTICE).
+The Gallery uses the TeleOS mark, a ringed planet and aurora and **Starlane**, an original 96-second instrumental loop. The [score](tools/score.py) synthesizes its electric piano, chimes, bass, brushes, soft wood taps and shaker. See [media credits and rights](NOTICE).
 
-Game artwork, screenshots and code stay with the original projects. Their authors retain their rights. This catalog does not grant a general license to redistribute those works.
+The original projects retain their rights in game code and media. The included covers and Sustain captures appear with the developer’s permission. This catalog does not grant a general license to redistribute those works.
