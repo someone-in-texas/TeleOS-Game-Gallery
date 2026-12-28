@@ -12,7 +12,7 @@ Free games made by the TeleOS development team for [TeleOS for Mac](https://gith
 | --- | --- | --- |
 | [Soccer Breaker: Rebound](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS) · Bounce through 100 rooms, chase gold on 96 Arcade cards or take the court with friends. | 1–4 | [1.1.0](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS/tree/a452280381d06c966d22cab56289119d7749ce2e) |
 | [Lantern Isles](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS) · Visit six shores and solve 113 puzzles at your own pace. | 1 | [1.4.0](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS/tree/d4ac3f723242cdecbdf9a82c9199d0fcd1f2afa0) |
-| [Comet Run](https://github.com/someone-in-texas/TeleOS-for-Mac/tree/c812098de2dd514f787e40d3b1f918a772725e88/Cartridges/CometRun) · Bank through gold rings over seven worlds. | 1–4 | [4.1.0](https://github.com/someone-in-texas/TeleOS-for-Mac/commit/c812098de2dd514f787e40d3b1f918a772725e88) |
+| [Comet Run](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/tree/9599a1be98695ce49ab1794d09375ae8f342e2c8) · Bank through gold rings over seven worlds. | 1–4 | [5.0.0](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/commit/9599a1be98695ce49ab1794d09375ae8f342e2c8) |
 | [Splitstone](https://github.com/someone-in-texas/Splitstone-for-TeleOS) · Switch between four little rocks to bring a friend home. | 1–4 | [1.3.0](https://github.com/someone-in-texas/Splitstone-for-TeleOS/tree/10acb3381a3f67473cc10a5c651765eace8773bf) |
 | [Sustain](https://github.com/someone-in-texas/Sustain) · Make a tape while you wait for the train in Bellweather, Colorado. | 1 | [1.3.0](https://github.com/someone-in-texas/Sustain/tree/6b060f2011ce1a103cc8675ef20f6493ad11b067) |
 
@@ -28,7 +28,7 @@ Use TeleOS for Mac 2.0 or later, or TeleOS Universal. Choose **Discover** on Hom
 https://github.com/someone-in-texas/TeleOS-Game-Gallery
 ```
 
-Choose **Featured**, **Couch multiplayer** or **Unwind**. Select a cover for the description, controls and previews. Already installed games stay on the shelf. Comet Run is the same cartridge that ships with TeleOS. You can play an existing copy or install the game folder separately if your build omits it.
+Choose **Featured**, **Couch multiplayer** or **Unwind**. Select a cover for the description, controls and previews. Already installed games stay on the shelf. TeleOS installs Comet Run in MyCartridges. You can play your existing copy, check for a game update or reinstall it here after removal.
 
 The [catalog](TeleOS-Shop.xml) points to reviewed revisions in each developer’s repository. A new commit alone never replaces a playable build. The Gallery supplies descriptions, genres, screenshot order and captions. All five small covers work offline from the first visit. Each uses `mode="fallback"` so a cover from the developer’s default branch takes priority when available. An update to that cover needs no Gallery release.
 
