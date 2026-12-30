@@ -3,7 +3,7 @@
   <id>org.teleos.game-gallery</id>
   <name>TeleOS Game Gallery</name>
   <publisher>TeleOS</publisher>
-  <version>1.2.6</version>
+  <version>1.2.7</version>
   <updatePolicy>version</updatePolicy>
   <description>Free games for TeleOS, handpicked for evenings on the couch. Play solo or bring a few friends.</description>
   <theme>
@@ -66,7 +66,7 @@
     <cartridge id="games.splitstone">
       <repository>https://github.com/someone-in-texas/Splitstone-for-TeleOS</repository>
       <identity owner="225304264" repository="1504420840"/>
-      <commit>9e7d01e50090ee59ba73647827f628611b02baa5</commit>
+      <commit>6dc1df74cd1961cbdb68a3301aa8f494bbec4e7c</commit>
       <label>Splitstone</label>
       <genre>Co-op puzzle platformer</genre>
       <description>Four little rocks have a friend to find. Raise bridges and spring across gaps together, or swap between all four on your own.</description>
@@ -101,7 +101,7 @@
     </cartridge>
     <cartridge id="games.splitstone">
       <repository>https://github.com/someone-in-texas/Splitstone-for-TeleOS</repository>
-      <commit>9e7d01e50090ee59ba73647827f628611b02baa5</commit>
+      <commit>6dc1df74cd1961cbdb68a3301aa8f494bbec4e7c</commit>
     </cartridge>
     <cartridge id="teleos.comet-run">
       <repository>https://github.com/someone-in-texas/Comet-Run-for-TeleOS</repository>
