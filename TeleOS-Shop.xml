@@ -3,7 +3,7 @@
   <id>org.teleos.game-gallery</id>
   <name>TeleOS Game Gallery</name>
   <publisher>TeleOS</publisher>
-  <version>1.2.3</version>
+  <version>1.2.4</version>
   <updatePolicy>version</updatePolicy>
   <description>Free games for TeleOS, handpicked for evenings on the couch. Play solo or bring a few friends.</description>
   <theme>
@@ -17,16 +17,16 @@
     <cartridge id="games.soccer-breaker">
       <repository>https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS</repository>
       <identity owner="225304264" repository="1507639278"/>
-      <commit>7596ba82f34f520da281e600c9d000d0b6c1422c</commit>
+      <commit>4c696ae5df35dfd691184ed7d9dc5e352c3c419b</commit>
       <label>Soccer Breaker: Rebound</label>
       <genre>Arcade</genre>
-      <description>Crack a tile and steer through the gap before the ball gets away. Hunt for stars across 100 rooms, play a tune with the ball or take on friends in Fuseball.</description>
+      <description>Crack a tile and steer through the gap before the ball gets away. Hunt for stars across 100 rooms, play a tune with the ball or take on friends in Fuseball. Stack upgrades and bounce off the walls as the court shrinks.</description>
       <cover src="assets/soccer-breaker.webp" mode="fallback"/>
       <screenshots source="repository">
         <screenshot src="site/journal/first-break.png" caption="Bounce off the first yellow tile, then turn back for the door."/>
         <screenshot src="site/journal/roof-garden.png" caption="Beat your friends to the glowing ring at sunset in Ground Rules."/>
         <screenshot src="site/journal/tap-test.png" caption="Follow the notes across the organ pads in the Sound drawer."/>
-        <screenshot src="site/journal/rink-night.png" caption="Slip behind a panel before three bombs go off at Rink Night."/>
+        <screenshot src="site/journal/rink-night.png" caption="Player 1 turns down an aisle to dodge a basic bomb at Rink Night in Fuseball."/>
         <screenshot src="site/journal/first-battle.png" caption="Watch the yellow line for Targ’s next roller."/>
         <screenshot src="site/journal/front-porch.png" caption="Pick up both stars on your way across the Front Porch."/>
       </screenshots>
@@ -95,7 +95,7 @@
   <collection name="Couch multiplayer">
     <cartridge id="games.soccer-breaker">
       <repository>https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS</repository>
-      <commit>7596ba82f34f520da281e600c9d000d0b6c1422c</commit>
+      <commit>4c696ae5df35dfd691184ed7d9dc5e352c3c419b</commit>
     </cartridge>
     <cartridge id="games.splitstone">
       <repository>https://github.com/someone-in-texas/Splitstone-for-TeleOS</repository>
