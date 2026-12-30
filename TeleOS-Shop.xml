@@ -3,7 +3,7 @@
   <id>org.teleos.game-gallery</id>
   <name>TeleOS Game Gallery</name>
   <publisher>TeleOS</publisher>
-  <version>1.2.4</version>
+  <version>1.2.5</version>
   <updatePolicy>version</updatePolicy>
   <description>Free games for TeleOS, handpicked for evenings on the couch. Play solo or bring a few friends.</description>
   <theme>
@@ -34,16 +34,17 @@
     <cartridge id="games.lantern-isles">
       <repository>https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS</repository>
       <identity owner="225304264" repository="1504416979"/>
-      <commit>2f9289ecaa21452de769353666e218755a12908c</commit>
+      <commit>f81678d87422cda0a9bac0e2599c0f1c1d9aba57</commit>
       <label>Lantern Isles</label>
       <genre>Exploration &amp; puzzles</genre>
-      <description>Carry a lantern across six quiet shores. Solve a puzzle by the water, visit a sleepy neighbor or set sail under the stars.</description>
+      <description>Carry a lantern across six quiet shores. Solve a puzzle by the water, visit a sleepy neighbor or row into the sunset in Scroll to Sleep.</description>
       <cover src="assets/lantern-isles.webp" mode="fallback"/>
       <screenshots source="repository">
         <screenshot src="screenshots/blue-bank.jpg" caption="Offer light to a blue bud beside the bridge."/>
         <screenshot src="screenshots/violet-village.jpg" caption="Follow the lanterns past the warm windows of Violet Village."/>
+        <screenshot src="site/journal/waypost.jpg" caption="Look for the painted arrows to choose your next shore."/>
         <screenshot src="site/journal/bellwater.jpg" caption="Sail beside a whale at Bellwater."/>
-        <screenshot src="site/journal/sunset.jpg" caption="Count your way across the lake at sunset."/>
+        <screenshot src="site/journal/sunset.jpg" caption="Paddle with a reed as wooden numbers drift past at sunset."/>
       </screenshots>
     </cartridge>
     <cartridge id="teleos.comet-run">
@@ -113,7 +114,7 @@
     </cartridge>
     <cartridge id="games.lantern-isles">
       <repository>https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS</repository>
-      <commit>2f9289ecaa21452de769353666e218755a12908c</commit>
+      <commit>f81678d87422cda0a9bac0e2599c0f1c1d9aba57</commit>
     </cartridge>
   </collection>
 </shop>

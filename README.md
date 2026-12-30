@@ -11,7 +11,7 @@ Free games made by the TeleOS development team for [TeleOS for Mac](https://gith
 | Game | Local players | Reviewed version |
 | --- | --- | --- |
 | [Soccer Breaker: Rebound](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS) · Bounce through 100 rooms, chase gold on 96 Arcade cards or take the court with friends. | 1–4 | [1.2.0](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS/tree/4c696ae5df35dfd691184ed7d9dc5e352c3c419b) |
-| [Lantern Isles](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS) · Visit six shores and solve 113 puzzles at your own pace. | 1 | [1.4.1](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS/tree/2f9289ecaa21452de769353666e218755a12908c) |
+| [Lantern Isles](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS) · Visit six shores and solve 113 puzzles at your own pace. | 1 | [1.5.0](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS/tree/f81678d87422cda0a9bac0e2599c0f1c1d9aba57) |
 | [Comet Run](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/tree/91a4250f5a5adeff37ee7ddf550b48f5dfb5940d) · Bank through gold rings over seven worlds. | 1–4 | [5.0.0](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/commit/91a4250f5a5adeff37ee7ddf550b48f5dfb5940d) |
 | [Splitstone](https://github.com/someone-in-texas/Splitstone-for-TeleOS) · Switch between four little rocks to bring a friend home. | 1–4 | [1.3.1](https://github.com/someone-in-texas/Splitstone-for-TeleOS/tree/9e7d01e50090ee59ba73647827f628611b02baa5) |
 | [Sustain](https://github.com/someone-in-texas/Sustain) · Make a tape while you wait for the train in Bellweather, Colorado. | 1 | [1.3.1](https://github.com/someone-in-texas/Sustain/tree/21419a238a4b88831342f596cedee27f9b76cce3) |
