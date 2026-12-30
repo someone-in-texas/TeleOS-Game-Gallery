@@ -10,11 +10,11 @@ Free games made by the TeleOS development team for [TeleOS for Mac](https://gith
 
 | Game | Local players | Reviewed version |
 | --- | --- | --- |
-| [Soccer Breaker: Rebound](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS) · Bounce through 100 rooms, chase gold on 96 Arcade cards or take the court with friends. | 1–4 | [1.1.0](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS/tree/a452280381d06c966d22cab56289119d7749ce2e) |
-| [Lantern Isles](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS) · Visit six shores and solve 113 puzzles at your own pace. | 1 | [1.4.0](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS/tree/d4ac3f723242cdecbdf9a82c9199d0fcd1f2afa0) |
+| [Soccer Breaker: Rebound](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS) · Bounce through 100 rooms, chase gold on 96 Arcade cards or take the court with friends. | 1–4 | [1.1.1](https://github.com/someone-in-texas/Soccer-Breaker-for-TeleOS/tree/7596ba82f34f520da281e600c9d000d0b6c1422c) |
+| [Lantern Isles](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS) · Visit six shores and solve 113 puzzles at your own pace. | 1 | [1.4.1](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS/tree/2f9289ecaa21452de769353666e218755a12908c) |
 | [Comet Run](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/tree/91a4250f5a5adeff37ee7ddf550b48f5dfb5940d) · Bank through gold rings over seven worlds. | 1–4 | [5.0.0](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/commit/91a4250f5a5adeff37ee7ddf550b48f5dfb5940d) |
-| [Splitstone](https://github.com/someone-in-texas/Splitstone-for-TeleOS) · Switch between four little rocks to bring a friend home. | 1–4 | [1.3.0](https://github.com/someone-in-texas/Splitstone-for-TeleOS/tree/10acb3381a3f67473cc10a5c651765eace8773bf) |
-| [Sustain](https://github.com/someone-in-texas/Sustain) · Make a tape while you wait for the train in Bellweather, Colorado. | 1 | [1.3.0](https://github.com/someone-in-texas/Sustain/tree/6b060f2011ce1a103cc8675ef20f6493ad11b067) |
+| [Splitstone](https://github.com/someone-in-texas/Splitstone-for-TeleOS) · Switch between four little rocks to bring a friend home. | 1–4 | [1.3.1](https://github.com/someone-in-texas/Splitstone-for-TeleOS/tree/9e7d01e50090ee59ba73647827f628611b02baa5) |
+| [Sustain](https://github.com/someone-in-texas/Sustain) · Make a tape while you wait for the train in Bellweather, Colorado. | 1 | [1.3.1](https://github.com/someone-in-texas/Sustain/tree/21419a238a4b88831342f596cedee27f9b76cce3) |
 
 All five games run offline after installation. On TeleOS 3, open **Settings → Save Data** to review or back up Universal Saves before switching computers. No purchase, account, age check or verification step is required by the Gallery. Review the source and access requested by a game before you install it.
 
