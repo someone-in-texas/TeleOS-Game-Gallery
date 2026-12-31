@@ -3,7 +3,7 @@
   <id>org.teleos.game-gallery</id>
   <name>TeleOS Game Gallery</name>
   <publisher>TeleOS</publisher>
-  <version>1.2.8</version>
+  <version>1.2.9</version>
   <updatePolicy>version</updatePolicy>
   <description>Free games for TeleOS, handpicked for evenings on the couch. Play solo or bring a few friends.</description>
   <theme>
@@ -35,7 +35,7 @@
     <cartridge id="games.lantern-isles">
       <repository>https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS</repository>
       <identity owner="225304264" repository="1504416979"/>
-      <commit>f81678d87422cda0a9bac0e2599c0f1c1d9aba57</commit>
+      <commit>68fa813a1a5eae2ac7b287a1aaa670515972736a</commit>
       <label>Lantern Isles</label>
       <genre>Exploration &amp; puzzles</genre>
       <description>Carry a lantern across six quiet shores. Solve a puzzle by the water, visit a sleepy neighbor or row into the sunset in Scroll to Sleep.</description>
@@ -46,6 +46,7 @@
         <screenshot src="site/journal/waypost.jpg" caption="Look for the painted arrows to choose your next shore."/>
         <screenshot src="site/journal/bellwater.jpg" caption="Sail beside a whale at Bellwater."/>
         <screenshot src="site/journal/sunset.jpg" caption="Paddle with a reed as wooden numbers drift past at sunset."/>
+        <screenshot src="site/journal/starlight.jpg" caption="Drift past number 117 under a crescent moon in Scroll to Sleep."/>
       </screenshots>
     </cartridge>
     <cartridge id="teleos.comet-run">
@@ -115,7 +116,7 @@
     </cartridge>
     <cartridge id="games.lantern-isles">
       <repository>https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS</repository>
-      <commit>f81678d87422cda0a9bac0e2599c0f1c1d9aba57</commit>
+      <commit>68fa813a1a5eae2ac7b287a1aaa670515972736a</commit>
     </cartridge>
   </collection>
 </shop>
