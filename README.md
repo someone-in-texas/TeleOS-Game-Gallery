@@ -44,6 +44,12 @@ See [Create a shop](https://teleos.games/developers/shops/) for a walkthrough an
 
 To report a broken listing, [open an issue](https://github.com/someone-in-texas/TeleOS-Game-Gallery/issues/new) with the game, TeleOS version and steps to reproduce the problem. Leave out personal data. The TeleOS team uses these [maintenance checks](MAINTAINERS.md).
 
+## If a game changes repositories
+
+Open Discover, refresh the Gallery and choose **Review New Source** on the affected game in a console that supports source moves. Gallery 1.2.8 adds a declaration for an earlier move. Comet Run moved from a folder in TeleOS for Mac to its own repository. Check both sources before accepting. You can leave the decision for later and keep playing your installed game. Changing the update source for an installed copy requires another review.
+
+If an older console reports a verification error, update the console first. Keep the existing subscription, library and saves. See [declaring a move](MAINTAINERS.md#declare-a-source-move).
+
 ## About the theme
 
 The Gallery uses the TeleOS mark, a ringed planet and aurora and **Starlane**, an original 96-second instrumental loop. The [score](tools/score.py) synthesizes its electric piano, chimes, bass, brushes, soft wood taps and shaker. See [media credits and rights](NOTICE).

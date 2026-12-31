@@ -10,6 +10,7 @@ import argparse
 import binascii
 import hashlib
 import http.client
+import importlib.util
 import json
 import os
 import re
@@ -18,8 +19,15 @@ import sys
 import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
+
+# Use the verifier beside this script, including when a trusted base checkout
+# validates an untrusted catalog in another working directory.
+_reader = importlib.util.spec_from_file_location("source_moves", Path(__file__).with_name("source_moves.py"))
+source_moves = importlib.util.module_from_spec(_reader)
+_reader.loader.exec_module(source_moves)
 
 MIB = 1024 * 1024
 MANIFEST = "TeleOS-Shop.xml"
@@ -765,13 +773,27 @@ def upstream(entries, get=request):
             print(f"Verified {item.package_id} {release} with {summary}{requirement}")
 
 
+def check_moves(data, entries):
+    rows = [{"id": item.package_id, "kind": item.kind, "commit": item.commit,
+             "url": "https://github.com/" + item.repo,
+             "owner": str(item.identity[0]), "repository": str(item.identity[1]),
+             **({"subdirectory": item.folder} if item.folder else {})} for item in entries]
+    try:
+        paths = source_moves.validate(data, GALLERY["id"], rows)
+    except ValueError as exc:
+        raise Invalid(str(exc)) from exc
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", action="store_true", help="Also verify public identities and pinned files")
     args = parser.parse_args()
     try:
         entries = catalog(local(MANIFEST, 256 * 1024))
+        paths = check_moves(local(source_moves.FILENAME, source_moves.LIMIT), entries)
         check_media(entries)
+        print(f"Verified source declarations for {len(paths)} game(s)")
         print(f"Structure passed for {len(entries)} distinct packages", flush=True)
         if args.upstream:
             upstream(entries)

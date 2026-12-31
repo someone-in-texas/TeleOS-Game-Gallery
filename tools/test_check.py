@@ -64,6 +64,7 @@ HID = b"""<controller schema="1" id="test.pad" name="Test Pad" version="2.0.1" d
 class Structure(unittest.TestCase):
     def test_default_is_offline_and_upstream_exit_statuses_are_distinct(self):
         with patch.object(check, "local", return_value=SHOP.encode()), patch.object(check, "check_media"), \
+                patch.object(check, "check_moves", return_value={}), \
                 patch.object(check, "upstream") as upstream, redirect_stdout(io.StringIO()), \
                 redirect_stderr(io.StringIO()):
             with patch.object(check.sys, "argv", ["check.py"]):
@@ -188,6 +189,36 @@ class Structure(unittest.TestCase):
             ("<shop ", '<?inspect?><shop '), ("<shop ", '<shop extra="yes" '),
             ("Look up.", "<b>" * 17 + "</b>" * 17), ("Look up.", "<!--x-->" * 4096),
         ])
+
+
+class SourceMoves(unittest.TestCase):
+    xml = """<sourceMoves format="1" shop="org.teleos.game-gallery">
+      <move id="test.stars" kind="cartridge">
+        <from url="https://github.com/example/original" owner="100" repository="199"/>
+        <to url="https://github.com/example/flight" owner="100" repository="200"
+            subdirectory="Games/Space Run"/>
+        <reason>The game has a new home.</reason>
+      </move>
+    </sourceMoves>"""
+
+    def test_repeat_placements_have_one_destination(self):
+        entries = check.catalog(SHOP.encode())
+        self.assertEqual(len(entries), 1)
+        paths = check.check_moves(self.xml.encode(), entries)
+        self.assertEqual(list(paths), ["test.stars"])
+        self.assertEqual(paths["test.stars"][1][-1], "Games/Space Run")
+        self.assertIsNone(paths["test.stars"][0][-1])
+
+    def test_reject_wrong_final_destination_or_unknown_authority(self):
+        entries = check.catalog(SHOP.encode())
+        for bad in (self.xml.replace("flight", "other"), self.xml.replace("200", "201"),
+                    self.xml.replace("100", "101"), self.xml.replace("Games/", "games/"),
+                    self.xml.replace("cartridge", "controller"), self.xml.replace("Space Run", ".."),
+                    self.xml.replace("game-gallery", "another"), self.xml.replace("new home", "<html/>"),
+                    self.xml.replace("original", "flight"), self.xml.replace("<move ", '<move trust="yes" '),
+                    b"x" * 65537, b""):
+            with self.subTest(data=str(bad)[:90]), self.assertRaises(check.Invalid):
+                check.check_moves(bad.encode() if isinstance(bad, str) else bad, entries)
 
 
 class GalleryMedia(unittest.TestCase):
