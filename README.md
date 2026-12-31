@@ -22,7 +22,7 @@ All five games run offline after installation. On TeleOS 3, open **Settings → 
 
 Visit the [official TeleOS site](https://teleos.games/) for setup and controller guides.
 
-Use TeleOS for Mac 2.0 or later, or TeleOS Universal. Choose **Discover** on Home. Look for the compass. Pressing **A** on **Add Game** with a controller also opens Discover. With a keyboard or mouse, choose **Add Game → Discover**. If you removed it, use **Manage Shops → Add Shop** in a normal window and enter this repository address.
+Use TeleOS for Mac 2.1 or later, or TeleOS Universal. Choose **Discover** on Home. Look for the compass. Pressing **A** on **Add Game** with a controller also opens Discover. With a keyboard or mouse, choose **Add Game → Discover**. If you removed it, use **Manage Shops → Add Shop** in a normal window and enter this repository address.
 
 ```text
 https://github.com/someone-in-texas/TeleOS-Game-Gallery
@@ -48,7 +48,7 @@ To report a broken listing, [open an issue](https://github.com/someone-in-texas/
 
 Open Discover, refresh the Gallery and choose **Review New Source** on the affected game in a console that supports source moves. Gallery 1.2.8 adds a declaration for an earlier move. Comet Run moved from a folder in TeleOS for Mac to its own repository. Check both sources before accepting. You can leave the decision for later and keep playing your installed game. Changing the update source for an installed copy requires another review.
 
-If an older console reports a verification error, update the console first. Keep the existing subscription, library and saves. See [declaring a move](MAINTAINERS.md#declare-a-source-move).
+Gallery 1.2.7 and 1.2.8 have the same catalog requirements. An older console can still report a verification error if your subscription remembers Comet Run’s original location from before Gallery 1.2.2. Keep your subscription, library and saves. When a console update with source review is available, install it and refresh the Gallery again. See [declaring a move](MAINTAINERS.md#declare-a-source-move).
 
 ## About the theme
 
