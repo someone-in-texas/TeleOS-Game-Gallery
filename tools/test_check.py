@@ -209,6 +209,14 @@ class SourceMoves(unittest.TestCase):
         self.assertEqual(paths["test.stars"][1][-1], "Games/Space Run")
         self.assertIsNone(paths["test.stars"][0][-1])
 
+    def test_publisher_text_and_interelement_whitespace(self):
+        entries = check.catalog(SHOP.encode())
+        label = self.xml.replace("new home", "new home named xmlns=Stars")
+        self.assertEqual(check.check_moves(label.encode(), entries), check.check_moves(self.xml.encode(), entries))
+        for token in ("\u00a0", "\u0085", "\u200b", "\ufeff", "&#65279;", "&#x2028;"):
+            with self.subTest(token=token), self.assertRaises(check.Invalid):
+                check.check_moves(self.xml.replace("<to ", token + "<to ").encode(), entries)
+
     def test_reject_wrong_final_destination_or_unknown_authority(self):
         entries = check.catalog(SHOP.encode())
         for bad in (self.xml.replace("flight", "other"), self.xml.replace("200", "201"),

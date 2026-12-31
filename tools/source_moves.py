@@ -48,16 +48,21 @@ def endpoint(attrs):
     return (attrs["url"].lower(), attrs["owner"], attrs["repository"], path)
 
 
+class PlainElements(ET.TreeBuilder):
+    def start_ns(self, prefix, uri):
+        raise ValueError(FILENAME + " — namespaces are unsupported")
+
+
 def validate(data, shop_id, listings, previous=None):
     """Return ordered paths by ID. Listings are deduplicated by the catalog reader."""
     require(0 < len(data) <= LIMIT, "use a nonempty document up to 64 KiB")
     text = data.decode("utf-8-sig")
     declaration = HEADER.match(text[:256])
     body = text[declaration.end():] if declaration else text
-    require("\0" not in text and "<!" not in body and "<?" not in body and
-            not re.search(r"\sxmlns\s*[:=]", body), "expected plain UTF-8 XML 1.0")
+    require("\0" not in text and "\ufeff" not in text and "<!" not in body and "<?" not in body,
+            "expected plain UTF-8 XML 1.0")
     try:
-        root = ET.fromstring(text)
+        root = ET.fromstring(text, parser=ET.XMLParser(target=PlainElements()))
     except ET.ParseError as error:
         raise ValueError(FILENAME + " — malformed XML") from error
     require(root.tag == "sourceMoves" and root.attrib == {"format": "1", "shop": shop_id}
@@ -74,9 +79,10 @@ def validate(data, shop_id, listings, previous=None):
                 "an address or numeric GitHub identity changed")
         require(claimed.setdefault((address, path), item_id) == item_id, "a source belongs to another ID")
 
+    whitespace = " \t\r\n"
     for child in root.iter():
-        require((child.tag == "reason" or not (child.text or "").strip()) and not (child.tail or "").strip(),
-                "unexpected text")
+        require((child.tag == "reason" or not (child.text or "").strip(whitespace))
+                and not (child.tail or "").strip(whitespace), "unexpected text")
     for node in root:
         item_id = node.get("id", "")
         require(node.tag == "move" and node.attrib == {"id": item_id, "kind": "cartridge"}
