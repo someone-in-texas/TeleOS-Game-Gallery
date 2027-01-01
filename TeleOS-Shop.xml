@@ -3,7 +3,7 @@
   <id>org.teleos.game-gallery</id>
   <name>TeleOS Game Gallery</name>
   <publisher>TeleOS</publisher>
-  <version>1.2.10</version>
+  <version>1.2.11</version>
   <updatePolicy>version</updatePolicy>
   <description>Free games for TeleOS, handpicked for evenings on the couch. Play solo or bring a few friends.</description>
   <theme>
@@ -84,7 +84,7 @@
     <cartridge id="games.sustain">
       <repository>https://github.com/someone-in-texas/Sustain</repository>
       <identity owner="225304264" repository="1502881953"/>
-      <commit>21419a238a4b88831342f596cedee27f9b76cce3</commit>
+      <commit>e0fec5f7b4b745103402fc034dcba54b760b76ea</commit>
       <label>Sustain</label>
       <genre>Musical adventure</genre>
       <description>Your train is late in Bellweather, Colorado. Record a tune on the station piano and follow the road past the motel as the sun sets.</description>
@@ -114,7 +114,7 @@
   <collection name="Unwind">
     <cartridge id="games.sustain">
       <repository>https://github.com/someone-in-texas/Sustain</repository>
-      <commit>21419a238a4b88831342f596cedee27f9b76cce3</commit>
+      <commit>e0fec5f7b4b745103402fc034dcba54b760b76ea</commit>
     </cartridge>
     <cartridge id="games.lantern-isles">
       <repository>https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS</repository>

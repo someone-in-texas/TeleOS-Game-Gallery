@@ -14,7 +14,7 @@ Free games made by the TeleOS development team for [TeleOS for Mac](https://gith
 | [Lantern Isles](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS) · Visit six shores and solve 113 puzzles at your own pace. | 1 | [1.6.0](https://github.com/someone-in-texas/Lantern-Isles-For-TeleOS/tree/68fa813a1a5eae2ac7b287a1aaa670515972736a) |
 | [Comet Run](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/tree/91a4250f5a5adeff37ee7ddf550b48f5dfb5940d) · Bank through gold rings over seven worlds. | 1–4 | [5.0.0](https://github.com/someone-in-texas/Comet-Run-for-TeleOS/commit/91a4250f5a5adeff37ee7ddf550b48f5dfb5940d) |
 | [Splitstone](https://github.com/someone-in-texas/Splitstone-for-TeleOS) · Switch between four little rocks to bring a friend home. | 1–4 | [1.3.3](https://github.com/someone-in-texas/Splitstone-for-TeleOS/tree/d2163e2deb56a3f2444978f980c8e7635b27cead) |
-| [Sustain](https://github.com/someone-in-texas/Sustain) · Make a tape while you wait for the train in Bellweather, Colorado. | 1 | [1.3.1](https://github.com/someone-in-texas/Sustain/tree/21419a238a4b88831342f596cedee27f9b76cce3) |
+| [Sustain](https://github.com/someone-in-texas/Sustain) · Make a tape while you wait for the train in Bellweather, Colorado. | 1 | [1.4.0](https://github.com/someone-in-texas/Sustain/tree/e0fec5f7b4b745103402fc034dcba54b760b76ea) |
 
 All five games run offline after installation. On TeleOS 3, open **Settings → Save Data** to review or back up Universal Saves before switching computers. No purchase, account, age check or verification step is required by the Gallery. Review the source and access requested by a game before you install it.
 
