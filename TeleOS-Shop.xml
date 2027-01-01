@@ -3,7 +3,7 @@
   <id>org.teleos.game-gallery</id>
   <name>TeleOS Game Gallery</name>
   <publisher>TeleOS</publisher>
-  <version>1.2.9</version>
+  <version>1.2.10</version>
   <updatePolicy>version</updatePolicy>
   <description>Free games for TeleOS, handpicked for evenings on the couch. Play solo or bring a few friends.</description>
   <theme>
@@ -67,7 +67,7 @@
     <cartridge id="games.splitstone">
       <repository>https://github.com/someone-in-texas/Splitstone-for-TeleOS</repository>
       <identity owner="225304264" repository="1504420840"/>
-      <commit>6dc1df74cd1961cbdb68a3301aa8f494bbec4e7c</commit>
+      <commit>d2163e2deb56a3f2444978f980c8e7635b27cead</commit>
       <label>Splitstone</label>
       <genre>Co-op puzzle platformer</genre>
       <description>Four little rocks have a friend to find. Raise bridges and spring across gaps together, or swap between all four on your own.</description>
@@ -77,6 +77,8 @@
         <screenshot src="site/scenes/pilot.png" caption="Steer a paper boat through the caves."/>
         <screenshot src="site/scenes/junction.png" caption="Four views of the Midnight Local."/>
         <screenshot src="site/scenes/moonball.png" caption="Keep a four-player rally going in the moonlight."/>
+        <screenshot src="site/scenes/trestle.png" caption="Jump the fruit baskets on the Night Mail in Trestle Dash."/>
+        <screenshot src="site/scenes/party.png" caption="Vote for the next game in Party Night. Three friends picked Trestle Dash."/>
       </screenshots>
     </cartridge>
     <cartridge id="games.sustain">
@@ -102,7 +104,7 @@
     </cartridge>
     <cartridge id="games.splitstone">
       <repository>https://github.com/someone-in-texas/Splitstone-for-TeleOS</repository>
-      <commit>6dc1df74cd1961cbdb68a3301aa8f494bbec4e7c</commit>
+      <commit>d2163e2deb56a3f2444978f980c8e7635b27cead</commit>
     </cartridge>
     <cartridge id="teleos.comet-run">
       <repository>https://github.com/someone-in-texas/Comet-Run-for-TeleOS</repository>
