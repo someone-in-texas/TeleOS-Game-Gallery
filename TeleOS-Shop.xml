@@ -3,7 +3,7 @@
   <id>org.teleos.game-gallery</id>
   <name>TeleOS Game Gallery</name>
   <publisher>TeleOS</publisher>
-  <version>1.2.11</version>
+  <version>1.2.12</version>
   <updatePolicy>version</updatePolicy>
   <description>Free games for TeleOS, handpicked for evenings on the couch. Play solo or bring a few friends.</description>
   <theme>
@@ -52,15 +52,17 @@
     <cartridge id="teleos.comet-run">
       <repository>https://github.com/someone-in-texas/Comet-Run-for-TeleOS</repository>
       <identity owner="225304264" repository="1514345102"/>
-      <commit>91a4250f5a5adeff37ee7ddf550b48f5dfb5940d</commit>
+      <commit>bdea7440bc73122929ba80ed659dadbc21ddc281</commit>
       <label>Comet Run</label>
       <genre>Arcade racing</genre>
-      <description>Bank through gold rings and dodge the gates on 14 courses. Chase your best time or race up to three friends on one screen.</description>
+      <description>Fly through glowing rings on 14 courses. Pick a song on Flight Radio and race solo or with up to three friends on one screen.</description>
       <cover src="assets/comet-run.webp" mode="fallback"/>
       <screenshots source="repository">
-        <screenshot src="docs/images/comet-canyon.jpg" caption="Line up a golden ring in the canyon sunset."/>
+        <screenshot src="docs/images/comet-canyon.jpg" caption="Light up a gold ring with a perfect pass in Sunset Canyon."/>
         <screenshot src="docs/images/comet-city.jpg" caption="Pick a path through the neon gates."/>
         <screenshot src="docs/images/comet-crew.jpg" caption="Four pilots race above Midnight Fjord."/>
+        <screenshot src="docs/images/comet-finish.jpg" caption="Race to the checkered line in Sunset Canyon."/>
+        <screenshot src="docs/images/comet-radio.jpg" caption="Choose from 14 race songs on Flight Radio."/>
         <screenshot src="docs/images/comet-hangar.jpg" caption="Choose a finish and upgrade a ship in the Hangar."/>
       </screenshots>
     </cartridge>
@@ -108,7 +110,7 @@
     </cartridge>
     <cartridge id="teleos.comet-run">
       <repository>https://github.com/someone-in-texas/Comet-Run-for-TeleOS</repository>
-      <commit>91a4250f5a5adeff37ee7ddf550b48f5dfb5940d</commit>
+      <commit>bdea7440bc73122929ba80ed659dadbc21ddc281</commit>
     </cartridge>
   </collection>
   <collection name="Unwind">
